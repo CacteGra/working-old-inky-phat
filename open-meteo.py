@@ -35,7 +35,7 @@ def get_meteo(latittude, longitude):
         dct = subprocess.check_output(['curl', f'https://api.open-meteo.com/v1/forecast?latitude={lattitude}&longitude={longitude}&hourly=temperature_2m,weather_code,wind_speed_10m&timezone=auto&forecast_days=2']).decode()
     else:
         dct = subprocess.check_output(['curl', f'https://api.open-meteo.com/v1/forecast?latitude={lattitude}&longitude={longitude}&hourly=temperature_2m,weather_code,wind_speed_10m&timezone=auto&forecast_days=1']).decode()
-    return json.loads(dct)
+    return json.loads(dct), next_day
 
 load_dotenv()
 
@@ -50,7 +50,7 @@ coords = get_coords(location_string)
 
 lattitude, longitude = coords[0], coords[1]
 
-dct = get_meteo(lattitude, longitude)
+dct, next_day = get_meteo(lattitude, longitude)
 
 hourly_temperature_2m = dct['hourly']['temperature_2m']
 hourly_wind_speed_10m = dct['hourly']['wind_speed_10m']
