@@ -50,7 +50,7 @@ coords = get_coords(location_string)
 
 lattitude, longitude = coords[0], coords[1]
 
-get_meteo(lattitude, longitude)
+dct = get_meteo(lattitude, longitude)
 
 hourly_temperature_2m = dct['hourly']['temperature_2m']
 hourly_wind_speed_10m = dct['hourly']['wind_speed_10m']
