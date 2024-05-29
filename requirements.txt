@@ -8,13 +8,9 @@ flatbuffers==24.3.25
 future==1.0.0
 geocoder==1.38.1
 idna==3.7
-numpy==1.26.4
-openmeteo_requests==1.2.0
-openmeteo_sdk==1.11.4
-panda==0.3.1
-pandas==2.2.2
 platformdirs==4.2.2
 python-dateutil==2.9.0.post0
+python-dotenv==1.0.1
 pytz==2024.1
 ratelim==0.1.6
 requests==2.32.2
