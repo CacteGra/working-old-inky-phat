@@ -32,10 +32,21 @@ def get_meteo(latittude, longitude):
 
     if d.hour > 21:
         next_day = True
-        dct = subprocess.check_output(['curl', f'https://api.open-meteo.com/v1/forecast?latitude={lattitude}&longitude={longitude}&hourly=temperature_2m,weather_code,wind_speed_10m&timezone=auto&forecast_days=2']).decode()
+        url = f'https://api.open-meteo.com/v1/forecast?latitude={lattitude}&longitude={longitude}&hourly=temperature_2m,weather_code,wind_speed_10m&timezone=auto&forecast_days=2'
     else:
-        dct = subprocess.check_output(['curl', f'https://api.open-meteo.com/v1/forecast?latitude={lattitude}&longitude={longitude}&hourly=temperature_2m,weather_code,wind_speed_10m&timezone=auto&forecast_days=1']).decode()
-    return json.loads(dct), next_day, h
+        url = f'https://api.open-meteo.com/v1/forecast?latitude={lattitude}&longitude={longitude}&hourly=temperature_2m,weather_code,wind_speed_10m&timezone=auto&forecast_days=1'
+    session = requests.Session()
+    adapter = requests.adapters.HTTPAdapter(max_retries=3)
+    session.mount('http://', adapter)
+    session.mount('https://', adapter)
+    while True:
+        try:
+            response = session.get(url)
+            break
+        except requests.exceptions.ConnectionError:
+            time.sleep(3601)
+            continue
+    return response, next_day, h
 
 load_dotenv()
 
@@ -46,10 +57,14 @@ WARNING_TEMP = 25.0
 colour = os.getenv('COLOUR')
 
 location_string = "{city}, {countrycode}".format(city=CITY, countrycode=COUNTRYCODE)
-coords = get_coords(location_string)
-
-lattitude, longitude = coords[0], coords[1]
-
+while True:
+    try:
+        coords = get_coords(location_string)
+        lattitude, longitude = coords[0], coords[1]
+        break
+    except TypeError:
+        sleep(3601)
+        continue
 dct, next_day, h = get_meteo(lattitude, longitude)
 
 hourly_temperature_2m = dct['hourly']['temperature_2m']
@@ -83,7 +98,7 @@ for hour in hours:
         weather_dict = { 'hour': hour, 'temp': hourly_temperature_2m[n], 'wind': hourly_wind_speed_10m[n], 'weather_code': hourly_weather_code[n]}
         weather_dict_list.append(weather_dict)
 
-    elif not next_day and 7 <= hour <= h <= 21:
+    elif not next_day and 7 <= hour <= 21 and h <= 21:
         print(hour)
         weather_dict = { 'hour': hour, 'temp': hourly_temperature_2m[n], 'wind': hourly_wind_speed_10m[n], 'weather_code': hourly_weather_code[n]}
         weather_dict_list.append(weather_dict)
